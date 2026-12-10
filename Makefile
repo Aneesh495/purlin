@@ -16,6 +16,7 @@ TEST_DIR := test
 
 C_SRCS := $(wildcard $(C_DIR)/*.c)
 C_OBJS := $(patsubst $(C_DIR)/%.c, $(LIB_DIR)/%.o, $(C_SRCS))
+C_DEPS := $(C_OBJS:.o=.d)
 C_LIB := $(LIB_DIR)/libpurlin_c.a
 
 .PHONY: all clean koka-build c-glue test test-unit test-integration test-regression verify bench help
@@ -42,7 +43,7 @@ $(BIN_DIR):
 	@mkdir -p $(BIN_DIR)
 
 $(LIB_DIR)/%.o: $(C_DIR)/%.c | $(LIB_DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
 $(C_LIB): $(C_OBJS)
 	$(AR) $(ARFLAGS) $@ $^
@@ -101,3 +102,5 @@ bench:
 clean:
 	@rm -rf $(BIN_DIR) $(LIB_DIR) .koka
 	@echo "[OK] Cleaned build artifacts."
+
+-include $(C_DEPS)
