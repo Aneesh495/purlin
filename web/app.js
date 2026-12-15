@@ -261,20 +261,17 @@ function renderTables() {
     </tr>
   `;
   fibTbody.innerHTML = fibRows;
+
+  // Derive the tenant tile from the same inputs as the installed route.
+  const tenantPaths = Number(l2s1Up) + Number(l2s2Up);
+  document.getElementById("val-fib-ecmp").textContent = !state.tenantPrefixInjected
+    ? "0 (Withdrawn)"
+    : ["0 (Unreachable)", "1 (Failover)", "2 (ECMP)"][tenantPaths];
 }
 
 function updateTelemetry() {
   const upCount = state.links.filter(l => l.isUp).length;
   document.getElementById("val-peers").textContent = `${upCount} / 6`;
-
-  const l2s1Up = state.links.find(l => l.id === "l2-s1").isUp;
-  const l2s2Up = state.links.find(l => l.id === "l2-s2").isUp;
-
-  if (l2s1Up && l2s2Up) {
-    document.getElementById("val-fib-ecmp").textContent = "3 (Dual-Path)";
-  } else {
-    document.getElementById("val-fib-ecmp").textContent = "Failover (Single-Path)";
-  }
 }
 
 // Event Listeners for Operator Buttons
@@ -294,7 +291,7 @@ document.getElementById("btn-reset").onclick = () => {
   state.links = JSON.parse(JSON.stringify(TOPOLOGY.links));
   state.tenantPrefixInjected = true;
   document.getElementById("btn-toggle-l2s1").textContent = "Cut Link L2-S1";
-  document.getElementById("btn-inject-prefix").textContent = "Inject 10.101.0.0/16";
+  document.getElementById("btn-inject-prefix").textContent = "Withdraw 10.101.0.0/16";
   renderTopology();
   renderTables();
   updateTelemetry();
