@@ -26,7 +26,7 @@
         <h2>Clos Spine-Leaf Network Topology</h2>
         <div class="controls">
           <button id="btn-toggle-l2s1" class="btn btn-warning">Cut Link L2-S1</button>
-          <button id="btn-inject-prefix" class="btn btn-primary">Inject 10.101.0.0/16</button>
+          <button id="btn-inject-prefix" class="btn btn-primary">Withdraw 10.101.0.0/16</button>
           <button id="btn-reset" class="btn btn-secondary">Reset Topology</button>
         </div>
       </div>
@@ -62,8 +62,8 @@
           <div class="metric-val text-primary" id="val-rib-routes">14</div>
         </div>
         <div class="metric-tile">
-          <div class="metric-label">FIB ECMP Groups</div>
-          <div class="metric-val text-warning" id="val-fib-ecmp">3 (Dual-Path)</div>
+          <div class="metric-label">Tenant FIB Paths</div>
+          <div class="metric-val text-warning" id="val-fib-ecmp">2 (ECMP)</div>
         </div>
         <div class="metric-tile">
           <div class="metric-label">RPKI Valid</div>
