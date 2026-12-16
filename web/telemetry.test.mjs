@@ -44,6 +44,18 @@ test("tenant FIB status agrees with the route table through withdraw, failure an
   assert.equal(status(), "0 (Unreachable)");
   click("btn-reset");
   assert.equal(present(), true);
+  const firstPathLabel = () => {
+    const nodes = elements.get("svg-links").children;
+    const index = nodes.findIndex(node => node.textContent === "l2-s1");
+    assert.ok(index > 0);
+    return nodes[index - 1];
+  };
+  firstPathLabel().onclick();
+  assert.equal(status(), "1 (Failover)");
+  assert.equal(elements.get("btn-toggle-l2s1").textContent, "Restore Link L2-S1");
+  click("btn-toggle-l2s1");
+  assert.equal(status(), "2 (ECMP)");
+  assert.equal(elements.get("btn-toggle-l2s1").textContent, "Cut Link L2-S1");
   assert.equal(status(), "2 (ECMP)");
   assert.equal(elements.get("btn-inject-prefix").textContent, "Withdraw 10.101.0.0/16");
 });
