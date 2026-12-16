@@ -270,6 +270,9 @@ function renderTables() {
 }
 
 function updateTelemetry() {
+  const controlledLink = state.links.find(link => link.id === "l2-s1");
+  document.getElementById("btn-toggle-l2s1").textContent =
+    controlledLink.isUp ? "Cut Link L2-S1" : "Restore Link L2-S1";
   const upCount = state.links.filter(l => l.isUp).length;
   document.getElementById("val-peers").textContent = `${upCount} / 6`;
 }
@@ -277,8 +280,6 @@ function updateTelemetry() {
 // Event Listeners for Operator Buttons
 document.getElementById("btn-toggle-l2s1").onclick = () => {
   toggleLink("l2-s1");
-  const link = state.links.find(l => l.id === "l2-s1");
-  document.getElementById("btn-toggle-l2s1").textContent = link.isUp ? "Cut Link L2-S1" : "Restore Link L2-S1";
 };
 
 document.getElementById("btn-inject-prefix").onclick = () => {
@@ -290,7 +291,6 @@ document.getElementById("btn-inject-prefix").onclick = () => {
 document.getElementById("btn-reset").onclick = () => {
   state.links = JSON.parse(JSON.stringify(TOPOLOGY.links));
   state.tenantPrefixInjected = true;
-  document.getElementById("btn-toggle-l2s1").textContent = "Cut Link L2-S1";
   document.getElementById("btn-inject-prefix").textContent = "Withdraw 10.101.0.0/16";
   renderTopology();
   renderTables();
