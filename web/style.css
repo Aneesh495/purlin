@@ -264,3 +264,14 @@ body {
   font-size: 11px;
   color: var(--text-dim);
 }
+
+/* Keep focus visible even when the focused line is cut or the node selected. */
+#svg-links [role="button"]:focus-visible {
+  stroke-width: 5;
+  filter: drop-shadow(0 0 3px #fff);
+}
+
+#svg-nodes [role="button"]:focus-visible > circle:last-of-type {
+  stroke: #ffd866;
+  stroke-width: 4;
+}

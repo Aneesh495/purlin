@@ -18,6 +18,15 @@ jobs:
       - name: Test web console telemetry
         run: node --test web/telemetry.test.mjs
 
+      - name: Check keyboard controls in Chromium
+        run: |
+          npm install --ignore-scripts --no-save --package-lock=false --no-fund --no-audit \
+            --prefix "$RUNNER_TEMP/purlin-browser" playwright-core@1.62.1
+          export NODE_PATH="$RUNNER_TEMP/purlin-browser/node_modules"
+          PURLIN_CHROME="$(command -v google-chrome)"
+          export PURLIN_CHROME
+          node web/keyboard-smoke.cjs
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
