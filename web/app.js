@@ -33,7 +33,22 @@ let state = {
 const svgLinks = document.getElementById("svg-links");
 const svgNodes = document.getElementById("svg-nodes");
 
+function bindTopologyButton(element, id, label, activate) {
+  element.setAttribute("data-topology-control", id);
+  element.setAttribute("role", "button");
+  element.setAttribute("tabindex", "0");
+  element.setAttribute("aria-label", label);
+  element.onclick = activate;
+  element.onkeydown = event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    if (!event.repeat) activate();
+  };
+}
+
 function renderTopology() {
+  const focused = document.activeElement?.getAttribute("data-topology-control");
+  let replacement;
   svgLinks.innerHTML = "";
   svgNodes.innerHTML = "";
 
@@ -53,7 +68,10 @@ function renderTopology() {
       line.setAttribute("stroke-dasharray", "6,4");
     }
     line.style.cursor = "pointer";
-    line.onclick = () => toggleLink(link.id);
+    const controlId = `link-${link.id}`;
+    bindTopologyButton(line, controlId, `${link.isUp ? "Cut" : "Restore"} link ${link.id}`,
+      () => toggleLink(link.id));
+    if (focused === controlId) replacement = line;
 
     // Link label
     const midX = (srcNode.x + tgtNode.x) / 2;
@@ -76,7 +94,11 @@ function renderTopology() {
     const isSpine = node.role === "spine";
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     g.style.cursor = "pointer";
-    g.onclick = () => selectNode(node.id);
+    const controlId = `node-${node.id}`;
+    bindTopologyButton(g, controlId, `Select ${node.name} (AS${node.asn})`,
+      () => selectNode(node.id));
+    g.setAttribute("aria-pressed", String(state.selectedNode === node.id));
+    if (focused === controlId) replacement = g;
 
     // Outer glow for selected node
     if (state.selectedNode === node.id) {
@@ -114,6 +136,7 @@ function renderTopology() {
 
     svgNodes.appendChild(g);
   });
+  replacement?.focus({ preventScroll: true });
 }
 
 function selectNode(nid) {

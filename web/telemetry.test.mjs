@@ -6,23 +6,31 @@ import vm from "node:vm";
 const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 const source = readFileSync(new URL("./app.js", import.meta.url), "utf8");
 
-test("tenant FIB status agrees with the route table through withdraw, failure and reset", () => {
+function openConsole() {
+  const document = { activeElement: null };
   const stub = () => ({
     style: {}, children: [], textContent: "", html: "",
     get innerHTML() { return this.html; },
     set innerHTML(value) { this.html = value; this.children = []; },
-    setAttribute() {},
+    attributes: new Map(),
+    setAttribute(name, value) { this.attributes.set(name, String(value)); },
+    getAttribute(name) { return this.attributes.get(name) ?? null; },
+    focus() { document.activeElement = this; },
     appendChild(child) { this.children.push(child); }
   });
   const elements = new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => [id, stub()]));
   for (const id of ["peer-table", "rib-table", "fib-table"]) elements.set(`#${id} tbody`, stub());
-  vm.runInNewContext(source, {
-    document: {
+  Object.assign(document, {
       getElementById: id => elements.get(id),
       querySelector: selector => elements.get(selector),
       createElementNS: stub,
-    }
   });
+  vm.runInNewContext(source, { document });
+  return { document, elements };
+}
+
+test("tenant FIB status agrees with the route table through withdraw, failure and reset", () => {
+  const { elements } = openConsole();
   const click = id => elements.get(id).onclick();
   const status = () => elements.get("val-fib-ecmp").textContent;
   const present = () => elements.get("#fib-table tbody").innerHTML.includes("10.101.0.0/16");
@@ -58,4 +66,36 @@ test("tenant FIB status agrees with the route table through withdraw, failure an
   assert.equal(elements.get("btn-toggle-l2s1").textContent, "Cut Link L2-S1");
   assert.equal(status(), "2 (ECMP)");
   assert.equal(elements.get("btn-inject-prefix").textContent, "Withdraw 10.101.0.0/16");
+});
+
+test("keyboard activates topology controls without losing focus on redraw", () => {
+  const { document, elements } = openConsole();
+  const control = (group, id) => elements.get(group).children.find(
+    node => node.getAttribute("data-topology-control") === id);
+  const activate = (node, key, repeat = false) => {
+    let prevented = false;
+    node.onkeydown({ key, repeat, preventDefault() { prevented = true; } });
+    assert.equal(prevented, true);
+  };
+  const link = () => control("svg-links", "link-l2-s1");
+  const node = () => control("svg-nodes", "node-leaf1");
+  assert.equal(link()?.getAttribute("tabindex"), "0");
+  assert.equal(link().getAttribute("role"), "button");
+  assert.equal(link().getAttribute("aria-label"), "Cut link l2-s1");
+  link().focus();
+  activate(link(), " ");
+  assert.equal(link().getAttribute("aria-label"), "Restore link l2-s1");
+  assert.equal(document.activeElement, link());
+  activate(link(), " ", true);
+  assert.equal(link().getAttribute("aria-label"), "Restore link l2-s1");
+  activate(link(), "Enter");
+  assert.equal(link().getAttribute("aria-label"), "Cut link l2-s1");
+  assert.equal(document.activeElement, link());
+
+  assert.equal(node().getAttribute("tabindex"), "0");
+  assert.equal(node().getAttribute("aria-pressed"), "false");
+  node().focus();
+  activate(node(), "Enter");
+  assert.equal(node().getAttribute("aria-pressed"), "true");
+  assert.equal(document.activeElement, node());
 });
