@@ -99,3 +99,21 @@ test("keyboard activates topology controls without losing focus on redraw", () =
   assert.equal(node().getAttribute("aria-pressed"), "true");
   assert.equal(document.activeElement, node());
 });
+
+test("reset restores the initial selection along with links and prefix", () => {
+  const { elements } = openConsole();
+  const leaf = id => elements.get("svg-nodes").children.find(
+    node => node.getAttribute("data-topology-control") === id);
+  leaf("node-leaf1").onclick();
+  elements.get("btn-toggle-l2s1").onclick();
+  elements.get("btn-inject-prefix").onclick();
+  assert.equal(leaf("node-leaf1").getAttribute("aria-pressed"), "true");
+  assert.equal(elements.get("val-fib-ecmp").textContent, "0 (Withdrawn)");
+
+  elements.get("btn-reset").onclick();
+
+  assert.equal(leaf("node-leaf1").getAttribute("aria-pressed"), "false");
+  assert.equal(leaf("node-leaf2").getAttribute("aria-pressed"), "true");
+  assert.equal(elements.get("val-fib-ecmp").textContent, "2 (ECMP)");
+  assert.equal(elements.get("val-peers").textContent, "6 / 6");
+});
