@@ -23,10 +23,11 @@ const TOPOLOGY = {
 };
 
 // Initial Control Plane State
+const DEFAULT_SELECTED_NODE = "leaf2";
 let state = {
   links: JSON.parse(JSON.stringify(TOPOLOGY.links)),
   tenantPrefixInjected: true,
-  selectedNode: "leaf2"
+  selectedNode: DEFAULT_SELECTED_NODE
 };
 
 // SVG Canvas Elements
@@ -314,6 +315,7 @@ document.getElementById("btn-inject-prefix").onclick = () => {
 document.getElementById("btn-reset").onclick = () => {
   state.links = JSON.parse(JSON.stringify(TOPOLOGY.links));
   state.tenantPrefixInjected = true;
+  state.selectedNode = DEFAULT_SELECTED_NODE;
   document.getElementById("btn-inject-prefix").textContent = "Withdraw 10.101.0.0/16";
   renderTopology();
   renderTables();
