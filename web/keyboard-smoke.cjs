@@ -33,6 +33,11 @@ async function run() {
     assert.equal(await active("data-topology-control"), "node-leaf1");
     assert.equal(await active("aria-pressed"), "true");
     assert.equal(await page.locator('[data-topology-control="node-leaf2"]').getAttribute("aria-pressed"), "false");
+    await page.locator("#btn-reset").focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await active("id"), "btn-reset");
+    assert.equal(await page.locator('[data-topology-control="node-leaf1"]').getAttribute("aria-pressed"), "false");
+    assert.equal(await page.locator('[data-topology-control="node-leaf2"]').getAttribute("aria-pressed"), "true");
     assert.deepEqual(errors, []);
     console.log("Keyboard topology journey passed in Chromium");
   } finally {
