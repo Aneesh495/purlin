@@ -213,26 +213,32 @@ function renderTables() {
     }
   }
 
-  ribRows += `
-    <tr>
-      <td><span class="status-best">*&gt;</span></td>
-      <td>10.0.21.0/30</td>
-      <td>DIRECT</td>
-      <td></td>
-      <td>0</td>
-      <td>100</td>
-      <td>Connected</td>
-    </tr>
-    <tr>
-      <td><span class="status-best">*&gt;</span></td>
-      <td>10.0.22.0/30</td>
-      <td>DIRECT</td>
-      <td></td>
-      <td>0</td>
-      <td>100</td>
-      <td>Connected</td>
-    </tr>
-  `;
+  if (l2s1Up) {
+    ribRows += `
+      <tr>
+        <td><span class="status-best">*&gt;</span></td>
+        <td>10.0.21.0/30</td>
+        <td>DIRECT</td>
+        <td></td>
+        <td>0</td>
+        <td>100</td>
+        <td>Connected</td>
+      </tr>
+    `;
+  }
+  if (l2s2Up) {
+    ribRows += `
+      <tr>
+        <td><span class="status-best">*&gt;</span></td>
+        <td>10.0.22.0/30</td>
+        <td>DIRECT</td>
+        <td></td>
+        <td>0</td>
+        <td>100</td>
+        <td>Connected</td>
+      </tr>
+    `;
+  }
   ribTbody.innerHTML = ribRows;
 
   // Render FIB Table
@@ -270,20 +276,26 @@ function renderTables() {
     }
   }
 
-  fibRows += `
-    <tr>
-      <td>10.0.21.0/30</td>
-      <td>CONNECTED</td>
-      <td>swp1</td>
-      <td>DIRECT</td>
-    </tr>
-    <tr>
-      <td>10.0.22.0/30</td>
-      <td>CONNECTED</td>
-      <td>swp2</td>
-      <td>DIRECT</td>
-    </tr>
-  `;
+  if (l2s1Up) {
+    fibRows += `
+      <tr>
+        <td>10.0.21.0/30</td>
+        <td>CONNECTED</td>
+        <td>swp1</td>
+        <td>DIRECT</td>
+      </tr>
+    `;
+  }
+  if (l2s2Up) {
+    fibRows += `
+      <tr>
+        <td>10.0.22.0/30</td>
+        <td>CONNECTED</td>
+        <td>swp2</td>
+        <td>DIRECT</td>
+      </tr>
+    `;
+  }
   fibTbody.innerHTML = fibRows;
 
   // Derive the tenant tile from the same inputs as the installed route.

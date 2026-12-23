@@ -117,3 +117,21 @@ test("reset restores the initial selection along with links and prefix", () => {
   assert.equal(elements.get("val-fib-ecmp").textContent, "2 (ECMP)");
   assert.equal(elements.get("val-peers").textContent, "6 / 6");
 });
+
+
+test("connected routes disappear when their own physical link is down", () => {
+  const { elements } = openConsole();
+  const route = subnet => ["#rib-table tbody", "#fib-table tbody"].map(
+    id => elements.get(id).innerHTML.includes(subnet));
+  assert.deepEqual(route("10.0.21.0/30"), [true, true]);
+  assert.deepEqual(route("10.0.22.0/30"), [true, true]);
+  elements.get("btn-toggle-l2s1").onclick();
+  assert.deepEqual(route("10.0.21.0/30"), [false, false]);
+  assert.deepEqual(route("10.0.22.0/30"), [true, true]);
+  elements.get("svg-links").children.find(
+    node => node.getAttribute("data-topology-control") === "link-l2-s2").onclick();
+  assert.deepEqual(route("10.0.22.0/30"), [false, false]);
+  elements.get("btn-reset").onclick();
+  assert.deepEqual(route("10.0.21.0/30"), [true, true]);
+  assert.deepEqual(route("10.0.22.0/30"), [true, true]);
+});
