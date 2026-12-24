@@ -135,3 +135,24 @@ test("connected routes disappear when their own physical link is down", () => {
   assert.deepEqual(route("10.0.21.0/30"), [true, true]);
   assert.deepEqual(route("10.0.22.0/30"), [true, true]);
 });
+
+test("tenant paths require both ends of the selected spine and withdrawals clear received prefix counts", () => {
+  const { elements } = openConsole();
+  const clickLink = id => elements.get("svg-links").children.find(
+    node => node.getAttribute("data-topology-control") === "link-" + id).onclick();
+  const status = () => elements.get("val-fib-ecmp").textContent;
+  const ribs = () => elements.get("#rib-table tbody").innerHTML;
+  const peers = () => elements.get("#peer-table tbody").innerHTML;
+  clickLink("l1-s1");
+  assert.equal(status(), "1 (Failover)");
+  assert.equal((ribs().match(/65100 65011/g) || []).length, 1);
+  assert.match(ribs(), /10\.0\.21\.0\/30/); // directly connected still
+  clickLink("l1-s2");
+  assert.equal(status(), "0 (Unreachable)");
+  assert.ok(!ribs().includes("10.101.0.0/16"));
+  assert.equal((peers().match(/ESTABLISHED/g) || []).length, 2);
+  assert.equal((peers().match(/<td>0<\/td>/g) || []).length, 2);
+  elements.get("btn-reset").onclick();
+  elements.get("btn-inject-prefix").onclick();
+  assert.equal((peers().match(/<td>0<\/td>/g) || []).length, 2);
+});

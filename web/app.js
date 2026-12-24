@@ -160,6 +160,9 @@ function renderTables() {
   const l2s1Up = state.links.find(l => l.id === "l2-s1").isUp;
   const l2s2Up = state.links.find(l => l.id === "l2-s2").isUp;
 
+  const path1 = state.tenantPrefixInjected && l2s1Up && state.links.find(l => l.id === "l1-s1").isUp;
+  const path2 = state.tenantPrefixInjected && l2s2Up && state.links.find(l => l.id === "l1-s2").isUp;
+
   // Render Peers Table
   const peerTbody = document.querySelector("#peer-table tbody");
   peerTbody.innerHTML = `
@@ -168,14 +171,14 @@ function renderTables() {
       <td>AS65100 (Spine-1)</td>
       <td><span class="badge ${l2s1Up ? 'badge-success' : 'badge-warning'}">${l2s1Up ? 'ESTABLISHED' : 'ACTIVE'}</span></td>
       <td>90s</td>
-      <td>${l2s1Up ? 1 : 0}</td>
+      <td>${path1 ? 1 : 0}</td>
     </tr>
     <tr>
       <td>10.0.22.1</td>
       <td>AS65100 (Spine-2)</td>
       <td><span class="badge ${l2s2Up ? 'badge-success' : 'badge-warning'}">${l2s2Up ? 'ESTABLISHED' : 'ACTIVE'}</span></td>
       <td>90s</td>
-      <td>${l2s2Up ? 1 : 0}</td>
+      <td>${path2 ? 1 : 0}</td>
     </tr>
   `;
 
@@ -184,7 +187,7 @@ function renderTables() {
   let ribRows = "";
 
   if (state.tenantPrefixInjected) {
-    if (l2s1Up) {
+    if (path1) {
       ribRows += `
         <tr>
           <td><span class="status-best">*&gt;</span></td>
@@ -197,8 +200,8 @@ function renderTables() {
         </tr>
       `;
     }
-    if (l2s2Up) {
-      const bestMark = (!l2s1Up) ? "*&gt;" : "*";
+    if (path2) {
+      const bestMark = (!path1) ? "*&gt;" : "*";
       ribRows += `
         <tr>
           <td><span class="status-valid">${bestMark}</span></td>
@@ -245,8 +248,8 @@ function renderTables() {
   const fibTbody = document.querySelector("#fib-table tbody");
   let fibRows = "";
 
-  if (state.tenantPrefixInjected && (l2s1Up || l2s2Up)) {
-    if (l2s1Up && l2s2Up) {
+  if (path1 || path2) {
+    if (path1 && path2) {
       fibRows += `
         <tr>
           <td><strong>10.101.0.0/16</strong></td>
@@ -255,7 +258,7 @@ function renderTables() {
           <td><span class="badge badge-info">ECMP (2-Path)</span></td>
         </tr>
       `;
-    } else if (l2s1Up) {
+    } else if (path1) {
       fibRows += `
         <tr>
           <td><strong>10.101.0.0/16</strong></td>
@@ -299,7 +302,7 @@ function renderTables() {
   fibTbody.innerHTML = fibRows;
 
   // Derive the tenant tile from the same inputs as the installed route.
-  const tenantPaths = Number(l2s1Up) + Number(l2s2Up);
+  const tenantPaths = Number(path1) + Number(path2);
   document.getElementById("val-fib-ecmp").textContent = !state.tenantPrefixInjected
     ? "0 (Withdrawn)"
     : ["0 (Unreachable)", "1 (Failover)", "2 (ECMP)"][tenantPaths];
